@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sitio bloqueado · SitePIN</title>
+  <link rel="icon" href="icons/sitepin-32.png">
+  <link rel="stylesheet" href="screen.css">
+</head>
+<body class="gate-page">
+  <main class="gate">
+    <header class="gate-header">
+      <span class="wordmark"><img src="icons/sitepin-32.png" width="24" height="24" alt="">SitePIN</span>
+      <h1>Sitio bloqueado</h1>
+      <p id="domain" class="domain" hidden></p>
+    </header>
+    <div class="gate-body">
+      <form id="unlock" hidden>
+        <label for="pin">PIN de acceso</label>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" required
+          minlength="8" maxlength="20" pattern="[0-9]{8,20}" aria-describedby="scope">
+        <p id="scope" class="hint">El permiso dura hasta que cierres esta pestaña o el navegador.</p>
+        <button>Abrir sitio</button>
+      </form>
+      <p id="status" role="status"></p>
+      <a href="about:blank">Salir</a>
+    </div>
+  </main>
+  <script type="module" src="locked.js"></script>
+</body>
+</html>

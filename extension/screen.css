@@ -1,0 +1,120 @@
+:root {
+  color-scheme: light dark;
+  --canvas: #ececea;
+  --surface: #fffefa;
+  --ink: #181e2b;
+  --muted: #50576a;
+  --line: #c7cad2;
+  --field-border: #7b8394;
+  --night: #1b2340;
+  --night-ink: #faf9f4;
+  --citrus: #e5ed9b;
+  --primary: #28385d;
+  --primary-ink: #fff;
+  --focus: #485cb0;
+  --danger: #9d3046;
+  font: 100%/1.5 "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #141825;
+    --surface: #202637;
+    --ink: #f1f2f6;
+    --muted: #b5bfce;
+    --line: #4b5670;
+    --field-border: #8290ab;
+    --primary: #e5ed9b;
+    --primary-ink: #202637;
+    --focus: #c1cef8;
+    --danger: #ffacba;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--canvas); color: var(--ink); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.05em; line-height: 1.07; }
+h2 { font-size: 1.14rem; }
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--citrus);
+  font: 650 .95rem/1.3 ui-monospace, monospace;
+}
+.workspace { width: min(72rem, 100% - 2rem); margin: clamp(1rem, 5vh, 3.5rem) auto; }
+.masthead, .gate-header {
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--night);
+  color: var(--night-ink);
+  border-block-start: 4px solid var(--citrus);
+}
+.masthead { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .7rem 1rem; }
+.masthead .wordmark { grid-column: 1 / -1; }
+.masthead .secondary { color: var(--night-ink); border-color: #a8b3d4; }
+.masthead .secondary:hover { background: #303c62; }
+#settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, .45fr); gap: 1rem; margin-block-start: 1rem; }
+.sheet { min-width: 0; background: var(--surface); border: 1px solid var(--line); padding: clamp(1rem, 2.5vw, 1.65rem); }
+.section-head, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.section-head { justify-content: space-between; margin-block-end: .8rem; }
+.domain-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1.35fr) minmax(8rem, 1fr) auto;
+  align-items: end;
+  gap: .55rem;
+  padding-block: .8rem;
+  border-block-end: 1px solid var(--line);
+}
+.domain-row:first-child { border-block-start: 1px solid var(--line); }
+label { display: block; min-width: 0; font-size: .9rem; font-weight: 650; }
+label input, label select { margin-block-start: .28rem; }
+input, select, button { font: inherit; }
+input, select {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: .36rem;
+  padding: .45rem .55rem;
+}
+button, a { min-height: 2.75rem; }
+button {
+  background: var(--primary);
+  color: var(--primary-ink);
+  border: 1px solid transparent;
+  border-radius: .36rem;
+  padding: .45rem .68rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:disabled { opacity: .55; cursor: default; }
+button:hover:enabled { text-decoration: underline; text-underline-offset: .2em; }
+.secondary, .remove { background: transparent; color: var(--ink); border-color: var(--field-border); }
+.remove { color: var(--danger); }
+.hint { color: var(--muted); font-size: .92rem; }
+.credentials label { margin-block: .9rem .3rem; }
+.credentials .hint { margin-block-start: .4rem; }
+.actions { margin-block-start: 1.2rem; }
+#status { margin-block-start: 1rem; font-weight: 600; }
+#status:empty { display: none; }
+.gate-page { display: grid; place-items: center; min-height: 100dvh; padding: 1rem; }
+.gate { width: min(100%, 30rem); background: var(--surface); border: 1px solid var(--line); }
+.gate-header h1 { margin-block-start: .7rem; }
+.domain { margin-block-start: 1.1rem; color: var(--citrus); font: 600 1rem/1.45 ui-monospace, monospace; overflow-wrap: anywhere; }
+.gate-body { padding: clamp(1.25rem, 4vw, 2.5rem); }
+.gate-body label { margin-block-end: .3rem; }
+.gate-body .hint { margin-block: .55rem 1.2rem; }
+.gate-body button { min-width: 8.5rem; }
+.gate-body a { display: inline-flex; align-items: center; margin-block-start: .65rem; color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.masthead :focus-visible { outline-color: var(--citrus); }
+@media (max-width: 55rem) {
+  #settings { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 31rem) {
+  .masthead, .domain-row { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .domain-row label { width: 100%; }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "object",
+  "properties": {
+    "Domains": { "type": "array", "items": { "type": "string" } },
+    "PinVerifier": { "type": "string" }
+  }
+}

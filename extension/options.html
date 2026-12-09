@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SitePIN · Sitios protegidos</title>
+  <link rel="icon" href="icons/sitepin-32.png">
+  <link rel="stylesheet" href="screen.css">
+</head>
+<body>
+  <main class="workspace">
+    <header class="masthead">
+      <span class="wordmark"><img src="icons/sitepin-32.png" width="24" height="24" alt="">SitePIN</span>
+      <h1>Sitios protegidos</h1>
+      <button id="relock" type="button" class="secondary" hidden>Bloquear pestañas abiertas</button>
+    </header>
+    <form id="settings" hidden>
+      <section class="sheet" aria-labelledby="list-title">
+        <div class="section-head">
+          <h2 id="list-title">Lista de sitios</h2>
+          <button id="add" type="button" class="secondary">Agregar sitio</button>
+        </div>
+        <p id="empty" class="hint" hidden>Agrega un sitio para protegerlo con PIN.</p>
+        <div id="domains"></div>
+      </section>
+      <section class="sheet credentials" aria-labelledby="pin-title">
+        <h2 id="pin-title">Autorización</h2>
+        <p id="managed" class="hint" hidden>Descarga los cambios y aplícalos desde el administrador de SitePIN.</p>
+        <div id="current-field">
+          <label for="current">PIN actual</label>
+          <input id="current" type="password" inputmode="numeric" autocomplete="off" maxlength="20">
+        </div>
+        <div id="new-fields">
+          <label for="new">PIN nuevo</label>
+          <input id="new" type="password" inputmode="numeric" autocomplete="new-password" maxlength="20"
+            aria-describedby="pin-hint">
+          <p class="hint" id="pin-hint">Usa entre 8 y 20 dígitos.</p>
+          <label for="confirm">Confirma el PIN nuevo</label>
+          <input id="confirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="20">
+        </div>
+        <div class="actions">
+          <button id="save">Guardar cambios</button>
+          <button id="export" type="button" class="secondary" hidden>Exportar política inicial</button>
+        </div>
+      </section>
+    </form>
+    <p id="status" role="status"></p>
+  </main>
+  <template id="domain-row">
+    <div class="domain-row">
+      <label>Sitio<input type="text" placeholder="ejemplo.com" maxlength="254" required
+        spellcheck="false" autocapitalize="none" autocomplete="off"></label>
+      <label>Alcance<select>
+        <option value="exact">Solo este sitio</option>
+        <option value="tree">Incluye subdominios</option>
+      </select></label>
+      <button type="button" class="remove">Quitar</button>
+    </div>
+  </template>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
