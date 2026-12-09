@@ -44,4 +44,4 @@ Si el comportamiento descrito aquí cambia en una versión futura (por ejemplo, 
 
 ## Contacto
 
-tu-correo@ejemplo.com
+sitepin@sottab.com
