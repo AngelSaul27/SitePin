@@ -1,4 +1,8 @@
-# Política de privacidad — Bloqueo web con PIN
+---
+layout: page
+title: Política de privacidad
+permalink: /privacy
+---
 
 Última actualización: diciembre de 2026. Aplica a todas las versiones de la extensión "Bloqueo web con PIN" (SitePIN), para Chrome y Vivaldi.
 
