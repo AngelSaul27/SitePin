@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: default
 title: Política de privacidad
 permalink: /privacy
 ---

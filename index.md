@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: default
 title: Bloqueo web con PIN
 permalink: /
 ---

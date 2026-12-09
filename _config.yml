@@ -1,7 +1,5 @@
 title: Bloqueo web con PIN
 description: Protege el acceso a los dominios HTTP y HTTPS que elijas con un PIN.
-theme: jekyll-theme-minimal
-show_downloads: false
 lang: es
 exclude:
   - README.md
