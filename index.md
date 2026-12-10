@@ -4,24 +4,21 @@ title: Bloqueo web con PIN
 permalink: /
 ---
 
-Extensión para Chrome y Vivaldi que protege el acceso a los dominios HTTP y HTTPS que elijas con un PIN de 8 a 20 dígitos. Admite hasta 64 entradas. Cada entrada puede proteger solo un nombre o incluir sus subdominios. Al ingresar el PIN, habilita el sitio solo en la pestaña que lo solicitó; el permiso se elimina al cerrar la pestaña o salir del navegador.
+SitePIN protege con un PIN los sitios que elijas en Chrome de escritorio. Cuando desbloqueas un sitio, el permiso dura hasta que cierres la pestaña o salgas de Chrome. Las demás pestañas siguen protegidas.
 
-El PIN nunca se guarda en texto plano: la extensión conserva un verificador PBKDF2-SHA-256 con sal aleatoria y 600 000 iteraciones, en el almacenamiento local del navegador. Tras cinco intentos incorrectos, las pausas aumentan de uno a quince minutos. La extensión no envía la configuración ni el PIN a ningún servidor.
+[Instalar desde Chrome Web Store]({{ site.chrome_web_store }}) · [Guía de instalación y políticas]({{ '/instalacion/' | relative_url }})
 
-## Alcance de cada entrada
+## Instalación administrada
 
-| Entrada | Qué protege |
-| --- | --- |
-| `ejemplo.com` | El dominio y todos sus subdominios |
-| `=ejemplo.com` | Solo el dominio `ejemplo.com` |
-| `=cuenta.ejemplo.com` | Solo ese subdominio |
+Aplica una política de equipo si necesitas impedir que se pueda desactivar o quitar SitePIN desde el navegador. En Windows, el instalador usa el ID oficial y Chrome descarga la extensión desde la tienda.
 
-## Instalación
+- [Descargar el instalador de Windows]({{ site.windows_installer | relative_url }}){:download=""}
+- [Descargar el instalador de Ubuntu]({{ site.ubuntu_installer | relative_url }}){:download=""}
 
-Para Chrome y Vivaldi en equipos personales existen instaladores de escritorio que fuerzan la instalación a nivel de equipo mediante política administrada. Los detalles de instalación, el código fuente y las herramientas de línea de comandos están en el repositorio:
+[Cómo aplicar y verificar la política]({{ '/instalacion/#impedir-que-se-quite-en-windows' | relative_url }})
 
-[github.com/AngelSaul27/SitePin](https://github.com/AngelSaul27/SitePin)
+## Qué puedes proteger
 
-## Más información
+SitePIN admite hasta 64 entradas HTTP y HTTPS. Elige **Solo este sitio** para un nombre exacto o **Incluye subdominios** para abarcar todo el dominio. Por ejemplo, puedes proteger `cuenta.ejemplo.com` y dejar disponible `ejemplo.com`.
 
-- [Política de privacidad](/privacy)
+La extensión conserva la configuración y el verificador del PIN en tu equipo. [Política de privacidad]({{ '/privacy' | relative_url }})

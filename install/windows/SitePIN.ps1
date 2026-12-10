@@ -2,7 +2,9 @@
 param([switch]$Elevado)
 
 $ErrorActionPreference = 'Stop'
-$DataDir = Join-Path $env:ProgramData 'SitePIN'
+$StoreId = 'eooadepiahpcpkecalkojjpofejkahli'
+$StoreUrl = 'https://clients2.google.com/service/update2/crx'
+$OwnerRoot = 'HKLM:\SOFTWARE\SitePIN'
 $HomeDir = Join-Path $env:ProgramFiles 'SitePIN'
 $Browsers = [ordered]@{
     Chrome  = 'HKLM:\SOFTWARE\Policies\Google\Chrome'
@@ -81,32 +83,18 @@ function Policy-Path([string]$Browser, [string]$Id) {
 }
 
 function Owner-Path([string]$Browser) {
-    "HKLM:\SOFTWARE\SitePIN\$Browser"
-}
-
-function Get-FeedUrl {
-    ([Uri](Join-Path $DataDir 'updates.xml')).AbsoluteUri
+    $path = Join-Path $OwnerRoot $Browser
+    if (!(Test-Path -LiteralPath $path) -and $Browser -eq 'Chrome') {
+        $legacy = Get-ItemProperty -LiteralPath $OwnerRoot -ErrorAction SilentlyContinue
+        if ($legacy.ExtensionId -and $legacy.ForceSlot) { return $OwnerRoot }
+    }
+    $path
 }
 
 function Install-SitePIN([string]$Browser) {
     $owner = Owner-Path $Browser
     $forceList = Join-Path $Browsers[$Browser] 'ExtensionInstallForcelist'
     if (Test-Path -LiteralPath $owner) { throw "SitePIN ya esta instalado en $Browser. Usa el administrador para aplicar cambios." }
-
-    $bundleCrx = Join-Path $PSScriptRoot 'sitepin.crx'
-    $bundleUpdates = Join-Path $PSScriptRoot 'updates.xml'
-    $bundleId = Join-Path $PSScriptRoot 'extension-id'
-    foreach ($required in @($bundleCrx, $bundleUpdates, $bundleId)) {
-        if (!(Test-Path -LiteralPath $required)) {
-            throw 'Faltan archivos del paquete (sitepin.crx, updates.xml, extension-id). Ejecuta SitePIN.cmd desde la carpeta extraida del instalador.'
-        }
-    }
-    $id = (Get-Content -LiteralPath $bundleId -Raw).Trim()
-    $policy = Policy-Path $Browser $id
-    if (Test-Path -LiteralPath $policy) { throw "Ya existe una politica de $Browser para ese ID." }
-    $header = [IO.File]::ReadAllBytes($bundleCrx) | Select-Object -First 8
-    $magic = ($header[0..3] | ForEach-Object { [char]$_ }) -join ''
-    if ($magic -ne 'Cr24') { throw 'El paquete sitepin.crx no es un CRX3 valido.' }
 
     $domains = @(Get-Domains ((Read-Host 'Dominios separados por coma (usa = para un sitio exacto)') -split ','))
     if (!$domains.Count) { throw 'Agrega al menos un sitio.' }
@@ -117,15 +105,12 @@ function Install-SitePIN([string]$Browser) {
     try { $random.GetBytes($salt) } finally { $random.Dispose() }
     $verifier = New-Verifier $pin $salt
 
-    New-Item -Path $DataDir -ItemType Directory -Force | Out-Null
-    Copy-Item -LiteralPath $bundleCrx -Destination (Join-Path $DataDir 'sitepin.crx') -Force
-    Copy-Item -LiteralPath $bundleUpdates -Destination (Join-Path $DataDir 'updates.xml') -Force
-    $feedUrl = Get-FeedUrl
-
+    $policy = Policy-Path $Browser $StoreId
+    if (Test-Path -LiteralPath $policy) { throw "Ya existe una politica de $Browser para ese ID." }
     if (!(Test-Path -LiteralPath $forceList)) { New-Item -Path $forceList -Force | Out-Null }
     $list = Get-Item -LiteralPath $forceList
     $used = $list.GetValueNames()
-    if ($used | Where-Object { ([string]$list.GetValue($_)).Split(';')[0] -eq $id }) {
+    if ($used | Where-Object { ([string]$list.GetValue($_)).Split(';')[0] -eq $StoreId }) {
         throw "$Browser ya tiene una entrada de instalacion forzada para ese ID."
     }
     $slot = 1
@@ -142,9 +127,9 @@ function Install-SitePIN([string]$Browser) {
         Set-Domains $policy $domains
         New-ItemProperty -LiteralPath $policy -Name PinVerifier -Value $verifier -PropertyType String -Force | Out-Null
         New-Item -Path $owner -Force | Out-Null
-        New-ItemProperty -LiteralPath $owner -Name ExtensionId -Value $id -PropertyType String | Out-Null
+        New-ItemProperty -LiteralPath $owner -Name ExtensionId -Value $StoreId -PropertyType String | Out-Null
         New-ItemProperty -LiteralPath $owner -Name ForceSlot -Value ([string]$slot) -PropertyType String | Out-Null
-        New-ItemProperty -LiteralPath $forceList -Name ([string]$slot) -Value "$id;$feedUrl" -PropertyType String | Out-Null
+        New-ItemProperty -LiteralPath $forceList -Name ([string]$slot) -Value "$StoreId;$StoreUrl" -PropertyType String | Out-Null
     }
     catch {
         if (Test-Path -LiteralPath $policy) { Remove-Item -LiteralPath $policy -Recurse -Force }
@@ -160,8 +145,9 @@ function Manage-SitePIN([string]$Browser, [string]$Action) {
     $policy = Policy-Path $Browser $id
     $slot = $installation.ForceSlot
     $forceList = Join-Path $Browsers[$Browser] 'ExtensionInstallForcelist'
-    $feedUrl = Get-FeedUrl
-    if ($slot -notmatch '^[1-9][0-9]*$' -or (Get-Item -LiteralPath $forceList).GetValue($slot) -cne "$id;$feedUrl") {
+    $legacyUrl = ([Uri](Join-Path $env:ProgramData 'SitePIN\updates.xml')).AbsoluteUri
+    if ($slot -notmatch '^[1-9][0-9]*$' -or
+        (Get-Item -LiteralPath $forceList).GetValue($slot) -cnotin @("$id;$StoreUrl", "$id;$legacyUrl")) {
         throw "La politica de instalacion forzada de $Browser cambio. Revisa su pagina de politicas."
     }
     $next = @()
@@ -181,14 +167,17 @@ function Manage-SitePIN([string]$Browser, [string]$Action) {
         Remove-ItemProperty -LiteralPath $policy -Name PinVerifier
         $domains = Join-Path $policy 'Domains'
         if (Test-Path -LiteralPath $domains) { Remove-Item -LiteralPath $domains -Recurse -Force }
-        Remove-Item -LiteralPath $owner -Recurse -Force
+        if ($owner -eq $OwnerRoot) {
+            Remove-ItemProperty -LiteralPath $owner -Name ExtensionId, ForceSlot
+        } else {
+            Remove-Item -LiteralPath $owner -Recurse -Force
+        }
         $otherInstalled = $Browsers.Keys | Where-Object { Test-Path -LiteralPath (Owner-Path $_) }
         if (!$otherInstalled) {
             foreach ($filename in @('SitePIN.ps1', 'SitePIN.cmd')) {
                 $installedFile = Join-Path $HomeDir $filename
                 if (Test-Path -LiteralPath $installedFile) { Remove-Item -LiteralPath $installedFile -Force }
             }
-            if (Test-Path -LiteralPath $DataDir) { Remove-Item -LiteralPath $DataDir -Recurse -Force }
         }
     }
 }
@@ -198,7 +187,7 @@ $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $principal = [Security.Principal.WindowsPrincipal]::new($identity)
 if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     if ($Elevado) { throw 'Se requieren permisos de administrador.' }
-    Start-Process powershell.exe -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -Elevado' -f $PSCommandPath)
+    Start-Process (Join-Path $PSHOME 'powershell.exe') -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -Elevado' -f $PSCommandPath)
     exit
 }
 

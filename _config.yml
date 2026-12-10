@@ -1,11 +1,15 @@
 title: Bloqueo web con PIN
 description: Protege el acceso a los dominios HTTP y HTTPS que elijas con un PIN.
 lang: es
+chrome_web_store: https://chromewebstore.google.com/detail/bloqueo-web-con-pin/eooadepiahpcpkecalkojjpofejkahli
+windows_installer: /release/SitePIN-Windows-0.3.1.zip
+ubuntu_installer: /release/SitePIN-Ubuntu-0.3.1.run
 exclude:
   - README.md
   - extension
   - install
-  - release
+  - release/SitePIN-Chrome-Web-Store-*.zip
+  - release/SitePIN-*-0.3.0.*
   - tests
   - tools
   - assets

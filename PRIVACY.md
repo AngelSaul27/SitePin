@@ -18,6 +18,8 @@ Esta extensión no recopila, transmite ni comparte ningún dato. No tiene servid
 
 Si el PIN y los dominios los fija una política administrada (empresa o uso personal con instalación forzada), esa configuración vive en el registro de Windows o en el archivo de política del sistema operativo correspondiente, no en un servidor externo.
 
+Chrome Web Store distribuye y actualiza la versión oficial de la extensión. [Guía de instalación y políticas]({{ '/instalacion/' | relative_url }})
+
 ## Qué no se guarda ni se envía
 
 - El PIN en texto plano.
